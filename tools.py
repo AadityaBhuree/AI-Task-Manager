@@ -207,3 +207,31 @@ def delete_todo(todo_id: int) -> str:
 
         session.delete(todo)
         return f"Task with ID: {todo_id} deleted successfully."
+
+
+@tool
+def get_todo_metrics() -> dict[str, Any]:
+    """Retrieve statistical summary metrics across all tasks.
+
+    Returns total task count, completion rate, status breakdown, and priority breakdown.
+    """
+    with get_db_session() as session:
+        todos = session.query(Todo).all()
+        by_status = {"pending": 0, "in_progress": 0, "done": 0}
+        by_priority = {"high": 0, "medium": 0, "low": 0}
+
+        for t in todos:
+            if t.status in by_status:
+                by_status[t.status] += 1
+            if t.priority in by_priority:
+                by_priority[t.priority] += 1
+
+        total = len(todos)
+        rate = round((by_status["done"] / total) * 100, 1) if total else 0.0
+
+        return {
+            "total_tasks": total,
+            "completion_rate": rate,
+            "by_status": by_status,
+            "by_priority": by_priority,
+        }

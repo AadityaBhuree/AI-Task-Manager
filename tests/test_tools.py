@@ -6,6 +6,7 @@ from database import Base
 from tools import (
     create_todo_raw,
     delete_todo,
+    get_todo_metrics,
     list_todos,
     quick_add,
     update_todo,
@@ -104,3 +105,18 @@ def test_quick_add_parsing():
     assert len(tasks) == 1
     assert tasks[0]["priority"] == "high"
     assert "Finish project report" in tasks[0]["title"]
+
+
+def test_get_todo_metrics():
+    create_todo_raw("Task 1", priority="high")
+    create_todo_raw("Task 2", priority="medium")
+    tasks = list_todos.invoke({})
+    update_todo.invoke({"todo_id": tasks[0]["id"], "status": "done"})
+
+    metrics = get_todo_metrics.invoke({})
+    assert metrics["total_tasks"] == 2
+    assert metrics["by_status"]["done"] == 1
+    assert metrics["by_status"]["pending"] == 1
+    assert metrics["by_priority"]["high"] == 1
+    assert metrics["by_priority"]["medium"] == 1
+    assert metrics["completion_rate"] == 50.0
