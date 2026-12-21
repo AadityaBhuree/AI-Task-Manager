@@ -8,7 +8,7 @@ from tools import delete_todo, quick_add, update_todo
 
 init_db()
 
-st.set_page_config(page_title="AI Task Manager", page_icon="✅", layout="wide")
+st.set_page_config(page_title="AI Task Manager", layout="wide")
 
 if "agent" not in st.session_state:
     st.session_state.agent = create_agent()
